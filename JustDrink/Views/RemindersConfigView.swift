@@ -113,7 +113,7 @@ struct RemindersConfigView: View {
                     isEnabled = false
                 }
             } message: {
-                Text("Please enable notifications for JustDrink in Settings to receive drink reminders.")
+                Text("Please enable notifications for Just Drink in Settings to receive drink reminders.")
             }
             .onAppear {
                 if let settings = reminderSettings {

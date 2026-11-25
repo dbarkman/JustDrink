@@ -290,11 +290,11 @@ struct DrinkRecordEditView: View {
     }
 
     private var isValid: Bool {
-        !containerName.isEmpty && Double(capacity) != nil && (Double(capacity) ?? 0) > 0
+        !containerName.isEmpty && parseNumber(capacity) != nil && (parseNumber(capacity) ?? 0) > 0
     }
 
     private func saveRecord() {
-        guard let capacityValue = Double(capacity) else { return }
+        guard let capacityValue = parseNumber(capacity) else { return }
 
         record.containerName = containerName
         record.capacity = capacityValue

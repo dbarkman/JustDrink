@@ -243,11 +243,11 @@ struct ContainerEditView: View {
     }
 
     private var isValid: Bool {
-        !name.isEmpty && Double(capacity) != nil && (Double(capacity) ?? 0) > 0
+        !name.isEmpty && parseNumber(capacity) != nil && (parseNumber(capacity) ?? 0) > 0
     }
 
     private func saveContainer() {
-        guard let capacityValue = Double(capacity) else { return }
+        guard let capacityValue = parseNumber(capacity) else { return }
 
         if let container = container {
             // Editing existing container
@@ -363,10 +363,13 @@ struct ImagePicker: View {
                 }
                 .buttonStyle(PressScaleStyle(scale: 0.97))
 
-                Button(action: { showingCamera = true }) {
-                    SourceRow(title: "Take Photo", systemImage: "camera")
+                // Only devices with a camera offer to take a photo
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button(action: { showingCamera = true }) {
+                        SourceRow(title: "Take Photo", systemImage: "camera")
+                    }
+                    .buttonStyle(PressScaleStyle(scale: 0.97))
                 }
-                .buttonStyle(PressScaleStyle(scale: 0.97))
 
                 Button("Cancel") { dismiss() }
                     .font(.rounded(.body, weight: .heavy))

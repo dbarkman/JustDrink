@@ -200,10 +200,14 @@ struct MainView: View {
             .tint(Theme.waterInk)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-        } else {
-            Text("Tap the glass to log a drink")
+        } else if let container = selectedContainer {
+            Text("Tap anywhere on the circle each time you finish your \(container.name)")
                 .font(.rounded(.subheadline, weight: .bold))
                 .foregroundStyle(Theme.ink2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+                .contentTransition(.opacity)
+                .animation(.default, value: container.name)
         }
     }
 

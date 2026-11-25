@@ -147,7 +147,7 @@ class DataManager {
                 let defaultImage = UIImage(named: "defaultBottle")
                 let imageData = defaultImage?.jpegData(compressionQuality: 0.8)
                 let defaultContainer = Container(
-                    name: "Costco Water",
+                    name: "Water Bottle",
                     capacity: 500,
                     unit: .ml,
                     imageData: imageData,

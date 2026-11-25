@@ -92,7 +92,7 @@ struct WaterGlass: View {
                 VStack(spacing: 2) {
                     if let amountText {
                         Image(systemName: "plus")
-                            .font(.rounded(.title2, weight: .heavy))
+                            .font(.rounded(.largeTitle, weight: .black))
                             .foregroundStyle(Theme.waterInk)
                         Text(amountText)
                             .font(.rounded(.title2, weight: .heavy))
@@ -206,11 +206,29 @@ struct Eyebrow: View {
     }
 }
 
-// A number for an editable text field: "500" rather than "500.0"; always uses a period so Double() can read it back
+// Amounts in the text fields use the person's own decimal separator ("1,5" in Germany, "1.5" in the US) and no
+// thousands separator, so "500" stays "500" and parseNumber reads back whatever editableNumber wrote
+private func amountFormatter() -> NumberFormatter {
+    let formatter = NumberFormatter()
+    formatter.locale = .current
+    formatter.numberStyle = .decimal
+    formatter.usesGroupingSeparator = false
+    formatter.maximumFractionDigits = 3
+    return formatter
+}
+
+// A number for an editable text field: "500" rather than "500.0", "1,5" where the decimal separator is a comma
 func editableNumber(_ value: Double) -> String {
-    if value.truncatingRemainder(dividingBy: 1) == 0 {
-        return String(format: "%.0f", value)
-    } else {
-        return String(value)
+    amountFormatter().string(from: NSNumber(value: value)) ?? String(value)
+}
+
+// The number typed into an amount field: the person's own format first ("1,5" from a comma decimal pad),
+// then a plain period ("1.5"), which works everywhere
+func parseNumber(_ text: String) -> Double? {
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    guard !trimmed.isEmpty else { return nil }
+    if let number = amountFormatter().number(from: trimmed) {
+        return number.doubleValue
     }
+    return Double(trimmed)
 }

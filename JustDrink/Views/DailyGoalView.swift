@@ -108,12 +108,12 @@ struct DailyGoalView: View {
     }
 
     private var isValid: Bool {
-        guard let value = Double(amount) else { return false }
+        guard let value = parseNumber(amount) else { return false }
         return value > 0
     }
 
     private func saveGoal() {
-        guard let amountValue = Double(amount) else { return }
+        guard let amountValue = parseNumber(amount) else { return }
         DataManager.shared.setDailyGoal(context: modelContext, amount: amountValue, unit: selectedUnit)
         dismiss()
     }
