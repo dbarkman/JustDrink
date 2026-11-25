@@ -33,6 +33,9 @@ struct JustDrinkApp: App {
 
     init() {
         Theme.styleNavigationBars()
+        #if DEBUG
+        ScreenshotSeed.runIfRequested(container: sharedModelContainer)
+        #endif
     }
 
     var body: some Scene {
