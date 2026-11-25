@@ -100,8 +100,8 @@ struct DailyGoalView: View {
                     amount = editableNumber(goal.amount)
                     selectedUnit = goal.unit ?? selectedUnit
                 } else {
-                    // Default to user's locale
-                    selectedUnit = Locale.current.measurementSystem == .metric ? .liter : .oz
+                    // Ounces where US units are the norm, liters everywhere else (the UK included)
+                    selectedUnit = Locale.current.measurementSystem == .us ? .oz : .liter
                 }
             }
         }

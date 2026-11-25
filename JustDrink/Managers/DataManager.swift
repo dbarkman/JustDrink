@@ -248,19 +248,16 @@ class DataManager {
         return "\(parts.value) \(parts.unit)"
     }
 
-    // The same display volume split into number and unit, for the big readout on the main screen
+    // The same display volume split into number and unit, for the big readout on the main screen.
+    // Ounces only where US customary units are the norm; the UK and everywhere else count water in liters.
+    // Numbers follow the person's own format and drop trailing zeros: "1.5 L" in the US, "1,5 L" in Germany.
     func volumeParts(_ volumeInML: Double) -> (value: String, unit: String) {
-        let locale = Locale.current
-        let usesMetric = locale.measurementSystem == .metric
-
-        if usesMetric {
-            // Display in liters with decimals
-            let liters = volumeInML / 1000.0
-            return (String(format: "%.3f", liters), "L")
-        } else {
-            // Display in ounces
+        if Locale.current.measurementSystem == .us {
             let ounces = volumeInML / 29.5735
-            return (String(format: "%.0f", ounces), "oz")
+            return (ounces.formatted(.number.precision(.fractionLength(0))), "oz")
+        } else {
+            let liters = volumeInML / 1000.0
+            return (liters.formatted(.number.precision(.fractionLength(0...3))), "L")
         }
     }
     
