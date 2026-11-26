@@ -5,7 +5,7 @@ import pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 
 FRAMES = [
-    ("main-light", "One tap<br>per drink",
+    ("main-light", "One tap<br>per bottle",
      "Tap the circle when you finish a bottle. No ads. No account.", "light"),
     ("containers", "Your own cups<br>and bottles",
      "Add each one once, with its own size.", "light"),
