@@ -36,3 +36,7 @@ development team and an iCloud container you own under Signing & Capabilities.
 
 `IMPLEMENTATION_NOTES.md` describes each screen in detail, and `docs/TESTFLIGHT.md`
 covers TestFlight builds.
+
+## License
+
+[MIT](LICENSE).
