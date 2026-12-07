@@ -1,17 +1,13 @@
 # App Review Notes
 
-The text below goes in App Store Connect → Distribution → 1.0 → App Review Information → Notes.
-It answers Apple's "Guideline 2.1 – Information Needed – New App Submission" request, which asks
-new apps for a screen recording, purpose, setup steps, external services, regional differences and
-regulatory status. Replace `[iOS version]` with the version the recording was made on.
+The text between the rules goes in App Store Connect → Distribution → the version being submitted →
+App Review Information → Notes (4,000 characters at most). It gives App Review the app's purpose,
+setup steps, Apple Health use, external services, regional differences and regulatory status.
 
 ---
 
-SCREEN RECORDING
-A screen recording made on an iPhone Air running iOS [iOS version] is attached in App Review Information. It starts on the Home Screen, launches Just Drink and shows the typical flow: logging finished containers, switching and adding containers, setting a goal, editing the drink log and turning on reminders. Just Drink has no accounts or sign-in, no user-generated content shared with others, and no paid content.
-
 PURPOSE AND AUDIENCE
-Just Drink is a water tracker for anyone who wants to drink more water without ads, sign-ups or setup. Most water trackers put accounts, upsells and dashboards between the user and logging their water. In Just Drink, the user taps once each time they finish a cup or bottle, so keeping count takes no effort.
+Just Drink is a water tracker for anyone who wants to drink more water without ads, sign-ups or setup. Most water trackers put accounts, upsells and dashboards between the user and logging their water. In Just Drink, the user taps once each time they finish a cup or bottle, so keeping count takes no effort. Just Drink has no accounts or sign-in, no user-generated content shared with others, and no paid content.
 
 HOW TO USE IT (no login, no sample files needed)
 1. Launch the app. It creates a 500 ml Water Bottle container.
@@ -21,10 +17,15 @@ HOW TO USE IT (no login, no sample files needed)
 - Goal: set an optional daily goal. The circle fills toward it.
 - Log: every finished container, grouped by day with totals. Tap an entry to edit it, swipe to delete it.
 - Reminders: choose start and stop times and how often. Notification permission is requested when reminders are turned on.
-4. Tilt the phone and the water in the circle stays level (Core Motion; it stays still when Reduce Motion is on).
+4. The gear next to the date at the top of the main screen opens Settings, which holds the Apple Health switch (see below).
+5. Tilt the phone and the water in the circle stays level (Core Motion; it stays still when Reduce Motion is on).
+
+APPLE HEALTH (new in 1.1, optional)
+Tap the gear next to the date, then turn on Apple Health. Just Drink asks to write Water only and requests no read access. It saves each logged drink as one Water sample in the drink's own unit, starting with the drinks already in the log. Editing a drink updates its sample and deleting a drink removes it. Just Drink never reads health data, and nothing from Health is stored in iCloud or sent anywhere. Turning the switch off stops saving; water already saved stays in Health.
 
 EXTERNAL SERVICES
 - Apple iCloud (CloudKit private database, through SwiftData) for optional sync between the user's own devices. The app works fully without iCloud.
+- Apple HealthKit, only when the user turns on Apple Health: writes Water samples on the device.
 - Apple Push Notification service, used only by CloudKit to signal sync changes. The app sends no remote notifications of its own; reminders are local notifications scheduled on the device.
 No third-party services, SDKs, analytics, advertising, AI services, payment processors or data providers. Data stays on the device and in the user's own private iCloud database; the developer collects nothing. Camera and photo library access are used only when the user adds a container photo.
 
@@ -38,8 +39,8 @@ Not applicable. Just Drink is a general wellness log. It does not diagnose, trea
 
 ## Screen recording checklist
 
-Apple wants the recording made on a physical device running the latest iOS, starting with the
-app's launch.
+App Review can ask for a screen recording. It wants one made on a physical device running the
+latest iOS, starting with the app's launch.
 
 Before recording:
 - Settings → General → Software Update shows the iPhone is up to date.
@@ -54,5 +55,6 @@ Record (about one to two minutes):
 6. Goal: set a goal and show the circle filling.
 7. Log: tap a drink, change it and Save. Swipe another drink to delete it.
 8. Reminders: turn them on, pick times and Save. Allow notifications if asked.
-9. Tilt the phone a little to show the water staying level.
-10. Go back to the Home Screen and stop the recording.
+9. Tap the gear, turn on Apple Health and allow Water in Health's sheet.
+10. Tilt the phone a little to show the water staying level.
+11. Go back to the Home Screen and stop the recording.
