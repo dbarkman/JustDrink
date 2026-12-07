@@ -17,7 +17,7 @@ struct StarterBottleTests {
 
     init() throws {
         modelContainer = try ModelContainer(
-            for: Container.self, AppState.self,
+            for: Container.self, AppState.self, DrinkRecord.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
     }
@@ -103,5 +103,25 @@ struct StarterBottleTests {
         context.insert(state)
         cleanUp()
         #expect(state.selectedContainerId == bigCup.id)
+    }
+
+    @Test func drinksFromARemovedStarterMoveToTheOneThatStays() throws {
+        let older = add("Water Bottle", starter: true, at: 10)
+        let newer = add("Water Bottle", starter: true, at: 20)
+        let drink = DrinkRecord(timestamp: Date(), containerName: "Water Bottle", capacity: 500, unit: .ml,
+                                containerId: newer.id)
+        context.insert(drink)
+        cleanUp()
+        #expect(drink.containerId == older.id)
+    }
+
+    @Test func drinksFromARemovedStarterWithNoNamesakeGoUnlinked() throws {
+        add("Big Cup", capacity: 20, unit: .oz, at: 10)
+        let starter = add("Water Bottle", starter: true, at: 20)
+        let drink = DrinkRecord(timestamp: Date(), containerName: "Water Bottle", capacity: 500, unit: .ml,
+                                containerId: starter.id)
+        context.insert(drink)
+        cleanUp()
+        #expect(drink.containerId == nil)
     }
 }

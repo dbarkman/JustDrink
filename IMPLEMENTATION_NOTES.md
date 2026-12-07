@@ -4,7 +4,7 @@
 
 ### Data Models (SwiftData)
 - **Container**: Stores water containers with name, capacity, unit, optional photo, and color index
-- **DrinkRecord**: Records drink history with timestamp, container details (snapshot at time of recording)
+- **DrinkRecord**: Records drink history with timestamp, container details (snapshot at time of recording) and the ID of the container it was logged from
 - **DailyGoal**: Optional daily hydration goal
 - **DailyGoalHistory**: The goal in milliliters from each change (0 = removed), so past days are judged against the goal that applied then
 - **ReminderSettings**: Notification preferences and schedule
@@ -52,6 +52,8 @@ All models are stored with SwiftData and sync through iCloud (CloudKit).
 - ✅ Tap record to edit (name, capacity, unit, timestamp), with Cancel and Save
 - ✅ Swipe to delete records
 - ✅ Historical records never change when containers are modified/deleted
+- ✅ Each drink shows the picture of the container it was logged from, found by the container's ID, so a renamed container keeps its pictures in the log; a deleted container's drinks show a gray icon
+- ✅ Drinks without a container ID (logged before 1.1, or synced from a device still on 1.0) are linked to the container with their name at launch and whenever the app comes to the front
 
 ### Daily Goal Screen
 - ✅ Half-sheet presentation
@@ -133,7 +135,7 @@ All models are stored with SwiftData and sync through iCloud (CloudKit).
 
 ## 🧪 Testing the App
 
-`JustDrinkTests` (Swift Testing, hosted in the app) covers how a drink becomes a Health sample, the Settings switch states and the starter-bottle clean-up. Run it with Product > Test, or `xcodebuild test -scheme JustDrink` on an iOS Simulator.
+`JustDrinkTests` (Swift Testing, hosted in the app) covers how a drink becomes a Health sample, the Settings switch states, the starter-bottle clean-up and how a drink finds its container's picture. Run it with Product > Test, or `xcodebuild test -scheme JustDrink` on an iOS Simulator.
 
 1. Build and run on iOS 18.0+ device or simulator
 2. Default container should appear immediately
@@ -154,6 +156,8 @@ All permissions are handled with appropriate Info.plist descriptions.
 
 ## ☁️ Sync
 The SwiftData store syncs through the iCloud container `iCloud.RedMesaStudios.JustDrink` (`cloudKitDatabase: .automatic`). Because of the iCloud entitlement, signing needs Xcode signed in to the developer account; the general team profile can't sign it.
+
+TestFlight and App Store builds use the Production CloudKit schema, which never grows on its own. A new model field must be in the Development schema and deployed to Production (CloudKit Console, Deploy Schema Changes) before a build that writes it ships, or every save of that record type fails to sync. SwiftData names a field `CD_<property>` on record type `CD_<Model>`; a `UUID` property is a String field (DrinkRecord's `containerId` is `CD_containerId`).
 
 ## 🚀 Ready to Ship!
 The app is complete and ready for testing. Once you add the default water bottle image, you'll have a fully functional MVP ready for the App Store! 🎉

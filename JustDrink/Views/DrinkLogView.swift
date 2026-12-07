@@ -107,12 +107,12 @@ struct DrinkRecordRow: View {
     @ScaledMetric(relativeTo: .headline) private var iconSide: CGFloat = 40
 
     private var matchingContainer: Container? {
-        containers.first { $0.name == record.containerName }
+        DataManager.shared.container(for: record, in: containers)
     }
 
     var body: some View {
         HStack(spacing: 12) {
-            // Container thumbnail, gray if the container is gone
+            // The picture of the container the drink was logged from, gray if the container is gone
             if let container = matchingContainer {
                 ContainerIcon(container: container, side: iconSide)
             } else {
@@ -305,6 +305,14 @@ struct DrinkRecordEditView: View {
     private func saveRecord() {
         guard let capacityValue = parseNumber(capacity) else { return }
 
+        // A drink given another container's name takes that container's picture; a name no container has
+        // leaves it gray
+        if containerName != record.containerName {
+            let containers = (try? modelContext.fetch(FetchDescriptor<Container>())) ?? []
+            record.containerId = DataManager.shared.containerNamed(
+                containerName, capacity: capacityValue, unit: selectedUnit, in: containers
+            )?.id
+        }
         record.containerName = containerName
         record.capacity = capacityValue
         record.unit = selectedUnit

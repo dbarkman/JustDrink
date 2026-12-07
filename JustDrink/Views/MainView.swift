@@ -114,6 +114,7 @@ struct MainView: View {
                 if !isInitialized {
                     isInitialized = true
                     DataManager.shared.initializeDefaultContainer(context: modelContext)
+                    DataManager.shared.linkDrinksToContainers(context: modelContext)
                     loadAppState()
                     updateTodaysTotal()
                     NotificationManager.shared.rescheduleFromSavedSettings(context: modelContext)
@@ -125,6 +126,8 @@ struct MainView: View {
                     updateTodaysTotal()
                     NotificationManager.shared.rescheduleFromSavedSettings(context: modelContext)
                     DataManager.shared.dedupeDefaultContainers(context: modelContext)
+                    // Drinks synced from a device still on 1.0 arrive without a container ID
+                    DataManager.shared.linkDrinksToContainers(context: modelContext)
                     // Catches Apple Health up if a save was skipped or failed while permission was off
                     Task {
                         await HealthManager.shared.copyIfNeeded(context: modelContext)
@@ -425,7 +428,8 @@ struct MainView: View {
             timestamp: Date(),
             containerName: selectedContainer.name,
             capacity: selectedContainer.capacity,
-            unit: selectedContainer.unit ?? .ml
+            unit: selectedContainer.unit ?? .ml,
+            containerId: selectedContainer.id
         )
 
         modelContext.insert(record)

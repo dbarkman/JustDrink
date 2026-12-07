@@ -16,13 +16,18 @@ final class DrinkRecord {
     var containerName: String = ""
     var capacity: Double = 0
     var unit: VolumeUnit? = nil
-    
-    init(timestamp: Date, containerName: String, capacity: Double, unit: VolumeUnit) {
+    // The container the drink was logged from, so the Drink Log keeps its picture after a rename. nil for a
+    // drink logged before 1.1 until DataManager.linkDrinksToContainers links it by name.
+    // CloudKit field CD_containerId (String) on CD_DrinkRecord.
+    var containerId: UUID? = nil
+
+    init(timestamp: Date, containerName: String, capacity: Double, unit: VolumeUnit, containerId: UUID? = nil) {
         self.id = UUID()
         self.timestamp = timestamp
         self.containerName = containerName
         self.capacity = capacity
         self.unit = unit
+        self.containerId = containerId
     }
     
     // Convert capacity to milliliters for calculations

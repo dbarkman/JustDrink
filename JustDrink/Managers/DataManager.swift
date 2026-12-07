@@ -185,10 +185,54 @@ class DataManager {
         if let selectedId = appState.selectedContainerId, leftovers.contains(where: { $0.id == selectedId }) {
             appState.selectedContainerId = keep.id
         }
+        // Drinks logged from a leftover move to the surviving container with their name, or to none
+        let leftoverIds = Set(leftovers.map(\.id))
+        let survivors = sorted.filter { !leftoverIds.contains($0.id) }
         for leftover in leftovers {
+            let leftoverId: UUID? = leftover.id
+            let drinks = (try? context.fetch(FetchDescriptor<DrinkRecord>(predicate: #Predicate { $0.containerId == leftoverId }))) ?? []
+            for drink in drinks {
+                drink.containerId = containerNamed(drink.containerName, capacity: drink.capacity, unit: drink.unit, in: survivors)?.id
+            }
             context.delete(leftover)
         }
         do { try context.save() } catch { print("Failed saving after dedupe: \(error)") }
+    }
+
+    // The container a drink was logged from, found by its ID. A drink logged before 1.1, or whose container is
+    // gone, falls back to a container with its name; with neither, the Drink Log shows a gray icon.
+    func container(for record: DrinkRecord, in containers: [Container]) -> Container? {
+        if let id = record.containerId, let linked = containers.first(where: { $0.id == id }) {
+            return linked
+        }
+        return containerNamed(record.containerName, capacity: record.capacity, unit: record.unit, in: containers)
+    }
+
+    // The container with this name, preferring one of the same size, then the oldest
+    func containerNamed(_ name: String, capacity: Double, unit: VolumeUnit?, in containers: [Container]) -> Container? {
+        let named = containers
+            .filter { $0.name == name }
+            .sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+        return named.first { $0.capacity == capacity && ($0.unit ?? .ml) == (unit ?? .ml) } ?? named.first
+    }
+
+    // Gives drinks without a container ID (logged before 1.1, or on a device still running 1.0) the ID of the
+    // container with their name, so a later rename doesn't gray their pictures. Drinks whose container is
+    // gone stay unlinked. Runs at launch and when the app comes back to the front.
+    func linkDrinksToContainers(context: ModelContext) {
+        let unlinked = FetchDescriptor<DrinkRecord>(predicate: #Predicate { $0.containerId == nil })
+        guard let records = try? context.fetch(unlinked), !records.isEmpty,
+              let containers = try? context.fetch(FetchDescriptor<Container>()), !containers.isEmpty else { return }
+        var didLink = false
+        for record in records {
+            if let container = containerNamed(record.containerName, capacity: record.capacity, unit: record.unit, in: containers) {
+                record.containerId = container.id
+                didLink = true
+            }
+        }
+        if didLink {
+            do { try context.save() } catch { print("Failed saving drink links: \(error)") }
+        }
     }
 
     // A seeded starter nobody has changed: today's "Water Bottle", or "Costco Water" from builds before 1.0
