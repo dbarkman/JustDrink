@@ -23,11 +23,13 @@ struct MainView: View {
     @State private var showDrinkLog = false
     @State private var showReminders = false
     @State private var showDailyGoal = false
+    @State private var showSettings = false
     @State private var isInitialized = false
     @State private var pickerWidth: CGFloat = 0
     @State private var drinkTick = 0
     @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 64
     @ScaledMetric(relativeTo: .footnote) private var cardWidth: CGFloat = 104
+    @ScaledMetric(relativeTo: .title3) private var gearSide: CGFloat = 44
 
     private var appState: AppState? {
         appStates.first
@@ -43,7 +45,7 @@ struct MainView: View {
 
     // While a sheet covers the main screen, the glass stops animating and stops reading motion
     private var sheetOpen: Bool {
-        showContainerSetup || showDrinkLog || showReminders || showDailyGoal
+        showContainerSetup || showDrinkLog || showReminders || showDailyGoal || showSettings
     }
 
     var body: some View {
@@ -96,6 +98,10 @@ struct MainView: View {
                 DailyGoalView()
                     .presentationDetents([.medium])
             }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
+                    .presentationDetents([.medium])
+            }
             .alert("Confirm Drink Record", isPresented: $showDuplicateAlert) {
                 Button("Cancel", role: .cancel) {}
                 Button("Record") {
@@ -118,6 +124,11 @@ struct MainView: View {
                 if newPhase == .active {
                     updateTodaysTotal()
                     NotificationManager.shared.rescheduleFromSavedSettings(context: modelContext)
+                    DataManager.shared.dedupeDefaultContainers(context: modelContext)
+                    // Catches Apple Health up if a save was skipped or failed while permission was off
+                    Task {
+                        await HealthManager.shared.copyIfNeeded(context: modelContext)
+                    }
                 }
             }
             // Recalculate on significant time changes (midnight, DST, time zone)
@@ -128,8 +139,10 @@ struct MainView: View {
             .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave, object: modelContext)) { _ in
                 updateTodaysTotal()
             }
-            // Keep the selection on the saved container when containers are added or deleted
+            // Keep the selection on the saved container when containers are added or deleted. Containers arriving
+            // from iCloud can make this device's starter bottle a leftover, so the clean-up runs first.
             .onChange(of: containers.map(\.id)) { _, _ in
+                DataManager.shared.dedupeDefaultContainers(context: modelContext)
                 syncSelection()
             }
         }
@@ -150,6 +163,23 @@ struct MainView: View {
         VStack(spacing: 8) {
             TimelineView(.everyMinute) { context in
                 Eyebrow(context.date.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                    .multilineTextAlignment(.center)
+            }
+            // The date stays centered and never runs under the gear at the trailing edge
+            .padding(.horizontal, gearSide)
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) {
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.rounded(.title3, weight: .semibold))
+                        .foregroundStyle(Theme.ink2)
+                        .frame(width: gearSide, height: gearSide)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleStyle(scale: 0.9))
+                .accessibilityLabel("Settings")
             }
 
             let total = DataManager.shared.volumeParts(todaysTotalML)
@@ -407,6 +437,7 @@ struct MainView: View {
 
         do {
             try modelContext.save()
+            HealthManager.shared.save(record)
         } catch {
             print("Failed to save new drink record: \(error)")
         }

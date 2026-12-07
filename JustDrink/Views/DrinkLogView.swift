@@ -88,11 +88,13 @@ struct DrinkLogView: View {
     }
 
     private func deleteRecords(from records: [DrinkRecord], at offsets: IndexSet) {
+        let ids = offsets.map { records[$0].id }
         for index in offsets {
             modelContext.delete(records[index])
         }
         do {
             try modelContext.save()
+            HealthManager.shared.delete(ids: ids)
         } catch {
             print("Failed to save after deleting drink records: \(error)")
         }
@@ -273,7 +275,14 @@ struct DrinkRecordEditView: View {
         .background(Theme.ground)
         .navigationTitle("Edit Record")
         .navigationBarTitleDisplayMode(.inline)
+        // Cancel and Save make it plain that leaving without Save keeps the record as it was
+        .navigationBarBackButtonHidden(true)
         .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") {
+                    dismiss()
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     saveRecord()
@@ -303,6 +312,7 @@ struct DrinkRecordEditView: View {
 
         do {
             try modelContext.save()
+            HealthManager.shared.save(record)
         } catch {
             print("Failed to save edited drink record: \(error)")
         }

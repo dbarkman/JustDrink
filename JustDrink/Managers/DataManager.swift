@@ -144,13 +144,11 @@ class DataManager {
         do {
             let containers = try context.fetch(descriptor)
             if containers.isEmpty {
-                let defaultImage = UIImage(named: "defaultBottle")
-                let imageData = defaultImage?.jpegData(compressionQuality: 0.8)
                 let defaultContainer = Container(
-                    name: "Water Bottle",
-                    capacity: 500,
+                    name: Self.starterName,
+                    capacity: Self.starterCapacityML,
                     unit: .ml,
-                    imageData: imageData,
+                    imageData: Self.starterImageData,
                     colorIndex: 0,
                     isDefault: true
                 )
@@ -166,45 +164,48 @@ class DataManager {
         }
     }
 
-    // Remove duplicate default containers created before CloudKit sync completes
+    // The starter bottle fills an empty app. A new device seeds its own before iCloud brings the containers
+    // made on another device, so once older containers arrive, a starter still exactly as seeded is a leftover
+    // and goes. Containers the person made or changed always stay. Runs at launch, when the app comes back to
+    // the front, and whenever the container list changes (which includes iCloud deliveries).
     func dedupeDefaultContainers(context: ModelContext) {
         let descriptor = FetchDescriptor<Container>()
-        guard let allContainers = try? context.fetch(descriptor) else { return }
-        // Only the seeded default can be duplicated by sync; containers the user made stay, even identical ones
-        let defaults = allContainers.filter { $0.isDefault }
-        // Group by identifying attributes of the default using a stable string key
-        let grouped = Dictionary(grouping: defaults) { container in
-            let unitRaw = (container.unit ?? .ml).rawValue
-            return "\(container.name)|\(container.capacity)|\(unitRaw)|\(container.isDefault ? "1" : "0")"
-        }
-        var didChange = false
-        for (_, group) in grouped {
-            guard group.count > 1 else { continue }
-            // Keep the earliest by createdAt, fallback by UUID string
-            let sorted = group.sorted { lhs, rhs in
-                if lhs.createdAt == rhs.createdAt {
-                    return lhs.id.uuidString < rhs.id.uuidString
-                }
-                return lhs.createdAt < rhs.createdAt
+        guard let allContainers = try? context.fetch(descriptor), allContainers.count > 1 else { return }
+        let sorted = allContainers.sorted { lhs, rhs in
+            if lhs.createdAt == rhs.createdAt {
+                return lhs.id.uuidString < rhs.id.uuidString
             }
-            guard let keep = sorted.first else { continue }
-            let extras = sorted.dropFirst()
-            // If selected container points to a duplicate, re-point to the kept one
-            let appState = getAppState(context: context)
-            if let selectedId = appState.selectedContainerId, extras.contains(where: { $0.id == selectedId }) {
-                appState.selectedContainerId = keep.id
-                didChange = true
-            }
-            // Delete extras
-            for extra in extras {
-                context.delete(extra)
-                didChange = true
-            }
+            return lhs.createdAt < rhs.createdAt
         }
-        if didChange {
-            do { try context.save() } catch { print("Failed saving after dedupe: \(error)") }
+        let keep = sorted[0]
+        let leftovers = sorted.dropFirst().filter(isUntouchedStarter)
+        guard !leftovers.isEmpty else { return }
+        // If the selection points at a leftover, move it to the oldest container
+        let appState = getAppState(context: context)
+        if let selectedId = appState.selectedContainerId, leftovers.contains(where: { $0.id == selectedId }) {
+            appState.selectedContainerId = keep.id
         }
+        for leftover in leftovers {
+            context.delete(leftover)
+        }
+        do { try context.save() } catch { print("Failed saving after dedupe: \(error)") }
     }
+
+    // A seeded starter nobody has changed: today's "Water Bottle", or "Costco Water" from builds before 1.0
+    private func isUntouchedStarter(_ container: Container) -> Bool {
+        container.isDefault
+            && Self.starterNames.contains(container.name)
+            && container.capacity == Self.starterCapacityML
+            && (container.unit ?? .ml) == .ml
+            && container.colorIndex == 0
+            && container.imageData == Self.starterImageData
+    }
+
+    private static let starterName = "Water Bottle"
+    private static let starterNames: Set<String> = [starterName, "Costco Water"]
+    private static let starterCapacityML: Double = 500
+    // The starter's photo, if the asset catalog has a "defaultBottle" image (it doesn't, so starters have none)
+    private static let starterImageData: Data? = UIImage(named: "defaultBottle")?.jpegData(compressionQuality: 0.8)
 
     // Non-blocking initializer that runs on a background context to avoid UI stalls on first launch
     func initializeDefaultContainerAsync(container: ModelContainer) {
