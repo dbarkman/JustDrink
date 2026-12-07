@@ -231,6 +231,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Just Drink needs access to your camera to take photos of your containers.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Just Drink never reads your health data. It only saves the water you log to Apple Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Just Drink saves the water you log to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Just Drink needs access to your photo library to add custom container photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -266,6 +267,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Just Drink needs access to your camera to take photos of your containers.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Just Drink never reads your health data. It only saves the water you log to Apple Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Just Drink saves the water you log to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Just Drink needs access to your photo library to add custom container photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
